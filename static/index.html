@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSafe Angola — Proteção Climática e Seguro Paramétrico</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Saltar para o conteúdo principal</a>
+
+  <div class="a11y-bar" role="region" aria-label="Ferramentas de Acessibilidade">
+    <span id="api-status-indicator">Estado: <strong>AgroSafe Angola</strong></span>
+    <div class="a11y-controls">
+      <button type="button" class="btn-a11y" onclick="alterarFonte(-0.1)" aria-label="Diminuir tamanho do texto">A-</button>
+      <button type="button" class="btn-a11y" onclick="alterarFonte(0.1)" aria-label="Aumentar tamanho do texto">A+</button>
+      <button type="button" class="btn-a11y" onclick="alternarContraste()" aria-pressed="false" id="btn-contrast">Alto Contraste</button>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span aria-hidden="true">🌱</span>
+        <span>AgroSafe Angola</span>
+      </div>
+      <nav class="nav-menu" aria-label="Navegação Principal" id="main-nav" style="display: none;">
+        <button type="button" class="nav-btn active" data-target="view-dashboard" onclick="navegar('view-dashboard')">Painel & IA</button>
+        <button type="button" class="nav-btn" data-target="view-history" onclick="navegar('view-history')">Histórico</button>
+        <button type="button" class="nav-btn" data-target="view-profile" onclick="navegar('view-profile')">Minha Lavra</button>
+        <button type="button" class="nav-btn" onclick="terminarSessao()">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div id="global-alert" class="status-banner" role="alert" aria-live="assertive"></div>
+
+    <!-- ECRÃ 1: AUTENTICAÇÃO -->
+    <section id="view-auth" class="spa-view active">
+      <div class="card auth-card">
+        <h1>Bem-vindo ao AgroSafe</h1>
+        <p class="subtitle">
+          Monitoramento meteorológico e seguro paramétrico para proteger a sua colheita em Angola.
+        </p>
+
+        <div class="auth-tabs">
+          <button type="button" class="btn btn-primary" id="tab-login" onclick="alternarAuthTab('login')">Entrar</button>
+          <button type="button" class="btn btn-secondary" id="tab-register" onclick="alternarAuthTab('register')">Criar Conta</button>
+        </div>
+
+        <form id="form-login" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" required placeholder="ex: joao@lavra.ao" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-senha">Senha</label>
+            <input type="password" id="login-senha" required placeholder="Sua senha" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Entrar na Minha Lavra</button>
+        </form>
+
+        <form id="form-register" onsubmit="handleRegister(event)" style="display: none;">
+          <div class="form-group">
+            <label for="reg-nome">Nome Completo</label>
+            <input type="text" id="reg-nome" required minlength="3" placeholder="Ex: António Manuel" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" required placeholder="antonio@email.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-numero">Telefone (WhatsApp / SMS Angola)</label>
+            <input type="tel" id="reg-numero" required placeholder="+244923456789" />
+          </div>
+          <div class="form-group">
+            <label for="reg-senha">Senha (mínimo 6 caracteres)</label>
+            <input type="password" id="reg-senha" required minlength="6" />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="reg-lat">Latitude</label>
+              <input type="number" step="any" id="reg-lat" required placeholder="-8.8383" />
+            </div>
+            <div class="form-group">
+              <label for="reg-lon">Longitude</label>
+              <input type="number" step="any" id="reg-lon" required placeholder="13.2344" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-block mb-14" onclick="capturarGPS()">
+            📍 Usar a minha localização atual (GPS)
+          </button>
+          <button type="submit" class="btn btn-primary btn-block">Concluir Cadastro</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ECRÃ 2: PAINEL PRINCIPAL -->
+    <section id="view-dashboard" class="spa-view">
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h1>Clima na Lavra</h1>
+            <p id="user-welcome" class="subtitle-no-margin">A carregar dados...</p>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="carregarClimaAtual()">🔄 Atualizar Clima</button>
+        </div>
+
+        <div class="weather-grid" aria-live="polite">
+          <div class="metric-box"><div class="metric-label">Temperatura</div><div class="metric-value" id="val-temp">-- °C</div></div>
+          <div class="metric-box"><div class="metric-label">Chuva</div><div class="metric-value" id="val-chuva">-- mm</div></div>
+          <div class="metric-box"><div class="metric-label">Humidade</div><div class="metric-value" id="val-humidade">-- %</div></div>
+          <div class="metric-box"><div class="metric-label">Vento</div><div class="metric-value" id="val-vento">-- km/h</div></div>
+        </div>
+
+        <h2 class="section-sub">Previsão para os Próximos 5 Dias</h2>
+        <div class="forecast-row" id="forecast-container"></div>
+      </div>
+
+      <div class="card">
+        <h2>Consultar Agrônomo IA & Seguro Paramétrico</h2>
+        <form id="form-ia" onsubmit="pedirRecomendacao(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ia-cultura">Cultura Plantada</label>
+              <select id="ia-cultura" required>
+                <option value="milho">🌽 Milho</option>
+                <option value="feijão">🫘 Feijão</option>
+                <option value="mandioca">🥔 Mandioca</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ia-fase">Fase da Lavra</label>
+              <select id="ia-fase" required>
+                <option value="plantio">🌱 Plantio</option>
+                <option value="crescimento" selected>🌿 Crescimento</option>
+                <option value="colheita">🧺 Colheita</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-gerar-ia">Analisar Risco e Gerar Recomendação</button>
+        </form>
+
+        <div id="ai-output-container" style="display: none;" aria-live="polite">
+          <div id="ai-box" class="ai-result-box">
+            <span id="ai-badge" class="badge badge-safe">Risco Baixo</span>
+            <h3>Análise do Agrônomo AgroSafe</h3>
+            <p id="ai-text-content" class="ai-text"></p>
+            <div class="audio-controls">
+              <button type="button" class="btn btn-audio" onclick="lerRecomendacaoEmVozAlta()">🔊 Ouvir Recomendação</button>
+              <button type="button" class="btn btn-secondary" onclick="pararLeitura()">⏹️ Parar Áudio</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ECRÃ 3: HISTÓRICO -->
+    <section id="view-history" class="spa-view">
+      <div class="card">
+        <div class="card-header-flex mb-16">
+          <h1>Histórico de Monitoramento</h1>
+          <button type="button" class="btn btn-secondary" onclick="carregarHistorico()">Atualizar</button>
+        </div>
+        <div id="history-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ECRÃ 4: PERFIL -->
+    <section id="view-profile" class="spa-view">
+      <div class="card profile-card">
+        <h1>Dados da Minha Lavra</h1>
+        <div id="profile-details" class="profile-info"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>AgroSafe Angola &copy; 2026 — Proteção Rural Inteligente</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
